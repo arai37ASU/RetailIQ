@@ -13,3 +13,6 @@ target/
 dbt_packages/
 logs/
 .user.yml
+
+# Tableau recovery files
+*.twbr
