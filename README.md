@@ -1,8 +1,10 @@
 # RetailIQ Analytics
 
-A retail analytics pipeline that shows where shelves are empty, what that costs, and
-whether the data behind the answer can be trusted. It covers ten stores, 96 products
-and 90 days.
+A grocery store can have a product in the back room and still lose the sale, because
+nobody refilled the shelf. This project finds those gaps for ten stores and 96 products
+over 90 days, estimates what they cost, and checks whether the data can be trusted.
+
+![The operations overview in Tableau](docs/images/dashboard-overview.jpg)
 
 **All of the data is synthetic.** A simulation in this repository makes it. The stores,
 sales and robot scans are invented, and no company's or customer's data is used.
@@ -145,19 +147,30 @@ would scan more than 1 GB.
 
 ## Dashboards
 
+[tableau/RetailIQ.twbx](tableau/RetailIQ.twbx) opens in Tableau Desktop 2026.3 and has its
+data inside, so you don't need to run the pipeline to look at it. Choose Window, then
+Presentation Mode, to see it without the editing panels.
+
+There are five pages, with buttons across the top to move between them: overview, shelf
+availability, stores and products, stockouts, and data quality. Click a store and the
+rest of the page switches to it. Click an empty part of the same chart to go back to all stores.
+
+![Shelf availability by store and category](docs/images/dashboard-shelf-availability.jpg)
+
+![Stockouts and restocking](docs/images/dashboard-stockouts.jpg)
+
+The workbook is written by a Python script, so a change to a chart shows up in git as a
+few lines of code. To rebuild it after a pipeline run:
+
 ```bash
 pip install -r requirements-tableau.txt
 python tableau/build_workbook.py
+python tableau/check_workbook.py tableau/RetailIQ.twbx
 ```
 
-This writes `tableau/RetailIQ.twbx` with five dashboards:
-operations overview, inventory and shelf availability, store and product performance,
-stockouts and restocking, and data quality.
-
-**Status: generated, not yet checked in Tableau.** Every sheet and field reference in
-the file resolves, but the workbook hasn't been opened in Tableau Desktop.
-[docs/dashboards.md](docs/dashboards.md) lists each chart and calculated field, so the
-dashboards can also be built by hand. It covers Looker Studio too.
+The last command checks the file against the format rules that come with Tableau Desktop.
+It needs a Mac with Tableau installed. [docs/dashboards.md](docs/dashboards.md) lists the charts and
+formulas, and the numbers to expect.
 
 ## Asking questions
 
@@ -228,6 +241,6 @@ for free. The same models target BigQuery.
 
 ## Not done yet
 
-- Opening the workbook in Tableau Desktop and publishing it
+- Publishing the workbook to Tableau Public
 - Running on a real BigQuery project
 - A Looker Studio report
