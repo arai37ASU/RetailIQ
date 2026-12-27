@@ -1,0 +1,203 @@
+version: 2
+
+models:
+  - name: stg_retail__stores
+    description: Stores. One row per store.
+    columns:
+      - name: store_id
+        description: Store number.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_retail__categories
+    description: Product categories with tidied names.
+    columns:
+      - name: category_id
+        description: Category number.
+        data_tests:
+          - unique
+          - not_null
+      - name: category_name
+        description: Category name.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Dairy', 'Bakery', 'Beverages', 'Snacks', 'Pantry', 'Frozen', 'Household', 'Personal Care']
+
+  - name: stg_retail__products
+    description: Products. One row per SKU.
+    columns:
+      - name: product_id
+        description: Product number.
+        data_tests:
+          - unique
+          - not_null
+      - name: sku
+        description: Stock keeping unit.
+        data_tests:
+          - unique
+          - not_null
+      - name: category_id
+        description: Links to categories.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_retail__categories')
+                field: category_id
+      - name: list_price
+        description: Shelf price in dollars.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.01
+
+  - name: stg_retail__sales
+    description: Sales lines. One row per product in a transaction.
+    columns:
+      - name: sale_line_id
+        description: Sales line number.
+        data_tests:
+          - unique
+          - not_null
+      - name: sold_at
+        description: Local store time.
+        data_tests:
+          - not_null
+      - name: quantity
+        description: Units sold.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+      - name: unit_price
+        description: Price per unit. Taken from the catalog when the till sent none.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.01
+      - name: is_price_estimated
+        description: True when the price came from the catalog.
+        data_tests:
+          - not_null
+
+  - name: stg_retail__inventory
+    description: Stock counts from the inventory system, made after closing.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [snapshot_date, store_id, product_id]
+    columns:
+      - name: recorded_on_hand
+        description: Units the system believes the store has, on the shelf and in the back room.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: stg_retail__robot_scans
+    description: Scheduled robot scans, two per store per day.
+    columns:
+      - name: scan_id
+        description: Scan number.
+        data_tests:
+          - unique
+          - not_null
+      - name: scan_status
+        description: Whether the robot finished.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['completed', 'failed']
+
+  - name: stg_retail__shelf_observations
+    description: What the robot saw. One row per product per completed scan.
+    columns:
+      - name: observation_id
+        description: Observation number.
+        data_tests:
+          - unique
+          - not_null
+      - name: scan_id
+        description: Links to the scan.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_retail__robot_scans')
+                field: scan_id
+      - name: observed_units
+        description: Units counted on the shelf. Can be off by one.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: confidence
+        description: How sure the robot was, 0 to 1.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+
+  - name: stg_retail__stockouts
+    description: Times a shelf was empty.
+    columns:
+      - name: stockout_id
+        description: Stockout number.
+        data_tests:
+          - unique
+          - not_null
+      - name: cause
+        description: Whether the back room had stock when the shelf emptied.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['shelf_not_refilled', 'no_stock_in_store']
+
+  - name: stg_retail__restocks
+    description: Shelf refills from the back room.
+    columns:
+      - name: restock_id
+        description: Refill number.
+        data_tests:
+          - unique
+          - not_null
+      - name: stockout_id
+        description: The stockout this refill ended, if there was one.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_retail__stockouts')
+                field: stockout_id
+      - name: requested_by
+        description: Who reported the shelf.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['robot', 'staff']
+
+  - name: stg_retail__rejected_rows
+    description: Rows the cleaning step refused, with the reason.
+    columns:
+      - name: source_table
+        description: File the row came from.
+        data_tests:
+          - not_null
+      - name: reason
+        description: Why it was refused.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['duplicate', 'missing_quantity', 'negative_quantity', 'invalid_quantity', 'unknown_product', 'invalid_timestamp', 'future_timestamp', 'completed_before_requested']

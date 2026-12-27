@@ -1,0 +1,32 @@
+version: 2
+
+exposures:
+  - name: tableau_retail_dashboards
+    label: Tableau retail dashboards
+    type: dashboard
+    maturity: medium
+    description: >
+      The five Tableau dashboards: operations overview, shelf availability, store and
+      product performance, stockouts and restocking, and data quality.
+    depends_on:
+      - ref('rpt_operations_daily')
+      - ref('rpt_store_product_daily')
+      - ref('rpt_stockouts')
+      - ref('rpt_attention')
+      - ref('rpt_data_quality_daily')
+    owner:
+      name: Anshika Rai
+
+  - name: question_interface
+    label: Plain-language questions (python -m retailiq.ask)
+    type: application
+    maturity: low
+    description: Reads only the reporting tables.
+    depends_on:
+      - ref('rpt_operations_daily')
+      - ref('rpt_store_product_daily')
+      - ref('rpt_stockouts')
+      - ref('rpt_attention')
+      - ref('rpt_data_quality_daily')
+    owner:
+      name: Anshika Rai

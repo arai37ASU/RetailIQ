@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: rpt_operations_daily
+    description: Dashboard 1. One row per store and day.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_name, calendar_date]
+    columns:
+      - name: revenue
+        description: Sales in dollars.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: rpt_store_product_daily
+    description: Dashboards 2 and 3. One row per store, product and day.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_name, sku, calendar_date]
+    columns:
+      - name: record_check
+        description: How the stock record compares with the shelf.
+        data_tests:
+          - not_null
+
+  - name: rpt_stockouts
+    description: Dashboard 4. One row per stockout.
+    columns:
+      - name: stockout_id
+        description: Stockout number.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: rpt_attention
+    description: Dashboard 1. Stores and categories ranked by estimated lost revenue.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_name, category_name]
+    columns:
+      - name: attention_rank
+        description: 1 needs attention most.
+        data_tests:
+          - unique
+          - not_null
+      - name: shelf_availability
+        description: Share of robot looks that found the product on the shelf.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: main_cause
+        description: What caused most of the lost revenue.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ordering: store ran out', 'refilling: stock was in the back room']
+
+  - name: rpt_data_quality_daily
+    description: Dashboard 5. One row per source table, store and day.
+    columns:
+      - name: received_rows
+        description: Rows that arrived.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1

@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: retail
+    description: Synthetic retail data, cleaned by retailiq/clean.py. Not from a real company.
+    database: "{{ target.database }}"
+    schema: "{{ 'retailiq_raw' if target.type == 'bigquery' else 'raw' }}"
+    tables:
+      - name: stores
+      - name: categories
+      - name: products
+      - name: sales
+      - name: inventory
+      - name: robot_scans
+      - name: shelf_observations
+      - name: stockouts
+      - name: restocks
+      - name: rejected_rows
+        description: Every row the cleaning step refused, with the reason and the original row.
+      - name: load_audit
+        description: Rows received and accepted per file, counted in Python.

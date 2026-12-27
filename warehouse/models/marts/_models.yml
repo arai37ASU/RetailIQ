@@ -1,0 +1,375 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per calendar day.
+    columns:
+      - name: date_key
+        description: Date as an integer, for example 20261129.
+        data_tests:
+          - unique
+          - not_null
+      - name: calendar_date
+        description: The date.
+        data_tests:
+          - unique
+          - not_null
+      - name: weekday_number
+        description: Monday is 1, Sunday is 7.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 7
+
+  - name: dim_store
+    description: One row per store.
+    columns:
+      - name: store_key
+        description: Hash of the store number.
+        data_tests:
+          - unique
+          - not_null
+      - name: store_name
+        description: Store number and city.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_product
+    description: One row per product, with its category.
+    columns:
+      - name: product_key
+        description: Hash of the product number.
+        data_tests:
+          - unique
+          - not_null
+      - name: sku
+        description: Stock keeping unit.
+        data_tests:
+          - unique
+          - not_null
+      - name: category_name
+        description: Category name.
+        data_tests:
+          - not_null
+
+  - name: fct_sales
+    description: Sales. Grain is one product line in one transaction.
+    columns:
+      - name: sale_line_id
+        description: Sales line number.
+        data_tests:
+          - unique
+          - not_null
+      - name: store_key
+        description: Links to dim_store.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+      - name: product_key
+        description: Links to dim_product.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: date_key
+        description: Links to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: revenue
+        description: Quantity times unit price, in dollars.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: fct_inventory_daily
+    description: Stock record, shelf and sales side by side. Grain is one product in one store on one day.
+    columns:
+      - name: inventory_daily_key
+        description: Hash of day, store and product.
+        data_tests:
+          - unique
+          - not_null
+      - name: store_key
+        description: Links to dim_store.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+      - name: product_key
+        description: Links to dim_product.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: date_key
+        description: Links to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: record_check
+        description: How the stock record compares with the last robot look that day.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['consistent', 'empty shelf, stock on record', 'record below shelf count', 'cannot compare']
+
+  - name: fct_shelf_observations
+    description: Shelf observations. Grain is one product in one scan.
+    columns:
+      - name: observation_id
+        description: Observation number.
+        data_tests:
+          - unique
+          - not_null
+      - name: store_key
+        description: Links to dim_store.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+      - name: product_key
+        description: Links to dim_product.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: date_key
+        description: Links to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: is_on_shelf
+        description: True when at least one unit was seen.
+        data_tests:
+          - not_null
+
+  - name: fct_robot_scans
+    description: Robot scans. Grain is one scheduled scan.
+    columns:
+      - name: scan_id
+        description: Scan number.
+        data_tests:
+          - unique
+          - not_null
+      - name: store_key
+        description: Links to dim_store.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+      - name: date_key
+        description: Links to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+  - name: fct_stockouts
+    description: Stockouts. Grain is one stockout.
+    columns:
+      - name: stockout_id
+        description: Stockout number.
+        data_tests:
+          - unique
+          - not_null
+      - name: store_key
+        description: Links to dim_store.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+      - name: product_key
+        description: Links to dim_product.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: date_key
+        description: Links to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: hours_to_refill
+        description: From the refill request to the refill. Includes nights.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: estimated_lost_revenue
+        description: Open hours without stock, times the usual sales rate, times list price.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: fct_restocks
+    description: Shelf refills. Grain is one refill.
+    columns:
+      - name: restock_id
+        description: Refill number.
+        data_tests:
+          - unique
+          - not_null
+      - name: stockout_id
+        description: The stockout this refill ended, if any.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_stockouts')
+                field: stockout_id
+      - name: store_key
+        description: Links to dim_store.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+      - name: product_key
+        description: Links to dim_product.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: date_key
+        description: Links to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: hours_to_complete
+        description: From request to refill. Includes nights.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: fct_data_quality_daily
+    description: Rows received, accepted and rejected. Grain is one source table, store and day.
+    columns:
+      - name: data_quality_key
+        description: Hash of table, store and day.
+        data_tests:
+          - unique
+          - not_null
+      - name: store_key
+        description: Links to dim_store.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+      - name: date_key
+        description: Links to dim_date. Empty when the rejected row had no usable date.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: received_rows
+        description: Accepted plus rejected.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+unit_tests:
+  - name: record_check_compares_stock_with_the_shelf
+    description: Covers each outcome of record_check, including the one-unit robot error.
+    model: fct_inventory_daily
+    given:
+      - input: ref('int_store_product_days')
+        rows:
+          - {calendar_date: 2026-09-01, store_id: 1, product_id: 1}
+          - {calendar_date: 2026-09-01, store_id: 1, product_id: 2}
+          - {calendar_date: 2026-09-01, store_id: 1, product_id: 3}
+          - {calendar_date: 2026-09-01, store_id: 1, product_id: 4}
+          - {calendar_date: 2026-09-01, store_id: 1, product_id: 5}
+      - input: ref('stg_retail__inventory')
+        rows:
+          - {snapshot_date: 2026-09-01, store_id: 1, product_id: 1, recorded_on_hand: 9}
+          - {snapshot_date: 2026-09-01, store_id: 1, product_id: 2, recorded_on_hand: 3}
+          - {snapshot_date: 2026-09-01, store_id: 1, product_id: 3, recorded_on_hand: 3}
+          - {snapshot_date: 2026-09-01, store_id: 1, product_id: 4, recorded_on_hand: 3}
+      - input: ref('int_daily_shelf')
+        rows:
+          - {observation_date: 2026-09-01, store_id: 1, product_id: 1, last_observed_units: 0}
+          - {observation_date: 2026-09-01, store_id: 1, product_id: 2, last_observed_units: 8}
+          - {observation_date: 2026-09-01, store_id: 1, product_id: 3, last_observed_units: 8}
+          - {observation_date: 2026-09-01, store_id: 1, product_id: 4, last_observed_units: 4}
+          - {observation_date: 2026-09-01, store_id: 1, product_id: 5, last_observed_units: 4}
+      - input: ref('int_daily_sales')
+        rows:
+          - {sale_date: 2026-09-01, store_id: 1, product_id: 3, units_sold: 6, units_sold_after_last_scan: 5}
+    expect:
+      rows:
+        - {recorded_on_hand: 9, last_observed_units: 0, units_sold: 0, record_check: "empty shelf, stock on record"}
+        - {recorded_on_hand: 3, last_observed_units: 8, units_sold: 0, record_check: record below shelf count}
+        - {recorded_on_hand: 3, last_observed_units: 8, units_sold: 6, record_check: consistent}
+        - {recorded_on_hand: 3, last_observed_units: 4, units_sold: 0, record_check: consistent}
+        - {recorded_on_hand: null, last_observed_units: 4, units_sold: 0, record_check: cannot compare}
+
+  - name: lost_sales_use_open_hours_and_the_sales_rate
+    description: Four open hours without stock at 0.5 units an hour is 2 units, or 8 dollars at a price of 4.
+    model: fct_stockouts
+    given:
+      - input: ref('int_stockout_durations')
+        rows:
+          - {stockout_id: 1, store_id: 1, product_id: 1, stockout_date: 2026-09-01, open_hours_out: 4}
+      - input: ref('stg_retail__products')
+        rows:
+          - {product_id: 1, list_price: 4}
+      - input: ref('int_sales_rate')
+        rows:
+          - {store_id: 1, product_id: 1, units_per_open_hour: 0.5}
+    expect:
+      rows:
+        - {stockout_id: 1, estimated_lost_units: 2, estimated_lost_revenue: 8}

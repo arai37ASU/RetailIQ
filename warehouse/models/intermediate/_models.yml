@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: int_store_product_days
+    description: Every store, product and day, so gaps in the data stay visible.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [calendar_date, store_id, product_id]
+
+  - name: int_daily_shelf
+    description: Shelf observations per store, product and day.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [observation_date, store_id, product_id]
+
+  - name: int_daily_sales
+    description: Sales per store, product and day.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [sale_date, store_id, product_id]
+
+  - name: int_stockout_durations
+    description: How long each stockout lasted.
+    columns:
+      - name: stockout_id
+        description: Stockout number.
+        data_tests:
+          - unique
+          - not_null
+      - name: open_hours_out
+        description: Hours without stock while the store was open.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: int_sales_rate
+    description: Units sold per open hour while on the shelf.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [store_id, product_id]
+    columns:
+      - name: units_per_open_hour
+        description: Sales rate, used to estimate lost sales.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+unit_tests:
+  - name: open_hours_leave_out_the_night
+    description: Empty from 20:00 until 10:00 the next day is 14 hours, but only 4 of them open.
+    model: int_stockout_durations
+    given:
+      - input: ref('stg_retail__stockouts')
+        rows:
+          - {stockout_id: 1, store_id: 1, product_id: 1, started_at: "2026-09-01 20:00:00", resolved_at: "2026-09-02 10:00:00"}
+          - {stockout_id: 2, store_id: 1, product_id: 1, started_at: "2026-09-03 12:00:00", resolved_at: null}
+      - input: ref('stg_retail__restocks')
+        rows:
+          - {stockout_id: 1, requested_at: "2026-09-02 08:00:00", requested_by: robot}
+      - input: ref('stg_retail__sales')
+        rows:
+          - {sold_at: "2026-09-03 15:00:00"}
+    expect:
+      rows:
+        - {stockout_id: 1, is_open: false, hours_out: 14, open_hours_out: 4, hours_to_report: 12, hours_to_refill: 2}
+        - {stockout_id: 2, is_open: true, hours_out: 3, open_hours_out: 3, hours_to_report: null, hours_to_refill: null}

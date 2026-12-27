@@ -1,0 +1,29 @@
+# No secrets here: everything private comes from environment variables.
+retailiq:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('RETAILIQ_DUCKDB', '../data/retailiq.duckdb') }}"
+      schema: analytics
+      threads: 4
+
+    # Google BigQuery, signed in with `gcloud auth application-default login`.
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT', 'set-GCP_PROJECT') }}"
+      dataset: retailiq
+      location: US
+      threads: 4
+      # A query that would scan more than 1 GB is refused instead of billed.
+      maximum_bytes_billed: 1000000000
+
+    # Used by run_on_emulator.py to compile BigQuery SQL without an account.
+    emulator:
+      type: bigquery
+      method: oauth-secrets
+      token: not-a-real-token
+      project: retailiq-test
+      dataset: retailiq
+      threads: 1
