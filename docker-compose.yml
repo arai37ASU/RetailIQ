@@ -1,0 +1,62 @@
+services:
+  # Runs the whole pipeline once and exits: docker compose up --build
+  pipeline:
+    build: .
+    volumes:
+      - ./data:/app/data
+    restart: "no"
+
+  # Optional scheduler: docker compose --profile airflow up -d --build airflow
+  # Every Airflow component in one container, which is fine on a laptop. A shared
+  # deployment would run them separately.
+  airflow:
+    profiles: [airflow]
+    build:
+      context: .
+      dockerfile: orchestration/Dockerfile
+    command: standalone
+    # On Linux, set AIRFLOW_UID to your own user id (id -u) so this container can
+    # write to ./data. Docker Desktop handles that by itself.
+    user: "${AIRFLOW_UID:-50000}:0"
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      # No login, so the port below must stay on localhost.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./data:/opt/retailiq/data
+      - airflow-logs:/opt/airflow/logs
+
+  # Airflow's own records. Only the airflow container connects to it.
+  airflow-db:
+    profiles: [airflow]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Optional local stand-in for BigQuery, used by warehouse/run_on_emulator.py.
+  bigquery-emulator:
+    profiles: [bigquery]
+    image: ghcr.io/goccy/bigquery-emulator:0.8.1
+    command: --project=retailiq-test
+    ports:
+      - "127.0.0.1:9050:9050"
+
+volumes:
+  airflow-pgdata:
+  airflow-logs:
