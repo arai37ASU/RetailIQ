@@ -1,0 +1,5 @@
+# Sends jobs to the Spark cluster over the network. Pure Python: no Java, no local Spark.
+# The version must match the Spark image in cluster/Dockerfile.
+pyspark-client==4.2.1
+fsspec>=2024.6
+requests>=2.32

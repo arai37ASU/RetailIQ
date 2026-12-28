@@ -1,0 +1,24 @@
+<configuration>
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>/hadoop/name</value>
+  </property>
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>/hadoop/data</value>
+  </property>
+  <!-- Every block is on both DataNodes, so losing one loses no data. -->
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+  <!-- Containers can get a new IP address on restart, so go by name. -->
+  <property>
+    <name>dfs.client.use.datanode.hostname</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>dfs.namenode.datanode.registration.ip-hostname-check</name>
+    <value>false</value>
+  </property>
+</configuration>

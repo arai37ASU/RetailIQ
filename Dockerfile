@@ -7,8 +7,8 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 \
 WORKDIR /app
 
 # Dependencies first so code changes don't reinstall them.
-COPY requirements.txt requirements-dev.txt ./
-RUN pip install -r requirements-dev.txt
+COPY requirements.txt requirements-dev.txt requirements-spark.txt ./
+RUN pip install -r requirements-dev.txt -r requirements-spark.txt
 
 COPY warehouse ./warehouse
 # This runs as root, so remove its log folder or the user below couldn't write there.
