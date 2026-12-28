@@ -463,7 +463,7 @@ class Workbook:
             extra = tag("datasources", tag("datasource", caption="Parameters", name="Parameters"))
             extra += tag("datasource-dependencies", "".join(self.parameters[c].xml() for c in sorted(controls)),
                          datasource="Parameters")
-        size = tag("size", minheight=720, minwidth=1100)
+        size = tag("size", minheight=800, minwidth=1100)
         return tag("dashboard", "<style />" + size + extra + tag("zones", page) + simple_id("dashboard " + name),
                    name=name)
 

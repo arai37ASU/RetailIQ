@@ -19,7 +19,7 @@ the dashboards by hand.
 | Sales measure | stores and products | Switches three charts between revenue and units sold |
 
 These are Tableau parameters. Charts marked "click to filter" set Store or Category, and
-clicking an empty part of the chart resets it. The choice stays when you change page.
+clicking the same mark again resets it. The choice stays when you change page.
 
 The small print on each headline number compares the last 30 days with the 30 before.
 

@@ -147,20 +147,21 @@ would scan more than 1 GB.
 
 ## Dashboards
 
-[tableau/RetailIQ.twbx](tableau/RetailIQ.twbx) opens in Tableau Desktop 2026.3 and has its
-data inside, so you don't need to run the pipeline to look at it. Choose Window, then
-Presentation Mode, to see it without the editing panels.
+The Tableau workbook isn't in this repository, because the free edition of Tableau Desktop
+doesn't allow sharing workbook files. A Python script builds it after a pipeline run, with
+the data inside. Open it in Tableau Desktop 2026.3 and choose Window, then Presentation
+Mode, to see it without the editing panels.
 
 There are five pages, with buttons across the top to move between them: overview, shelf
 availability, stores and products, stockouts, and data quality. Click a store and the
-rest of the page switches to it. Click an empty part of the same chart to go back to all stores.
+rest of the page switches to it. Click the same store again to go back to all of them.
 
 ![Shelf availability by store and category](docs/images/dashboard-shelf-availability.jpg)
 
 ![Stockouts and restocking](docs/images/dashboard-stockouts.jpg)
 
-The workbook is written by a Python script, so a change to a chart shows up in git as a
-few lines of code. To rebuild it after a pipeline run:
+Because the workbook comes from code, a change to a chart shows up in git as a few lines.
+To build it:
 
 ```bash
 pip install -r requirements-tableau.txt

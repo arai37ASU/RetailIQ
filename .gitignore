@@ -14,5 +14,8 @@ dbt_packages/
 logs/
 .user.yml
 
+# Built by tableau/build_workbook.py. Tableau's Free Edition doesn't allow sharing it.
+*.twbx
+
 # Tableau recovery files
 *.twbr
