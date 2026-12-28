@@ -163,7 +163,7 @@ One source table, store and day.
 | duplicate_rows | The same row sent twice |
 | missing_value_rows | A required value was empty |
 | bad_time_rows | Unreadable, in the future, or ending before it started |
-| impossible_value_rows | Negative stock, zero quantity or an unknown product |
+| impossible_value_rows | Negative stock, zero quantity, an unknown product, or a line that does not fit the table (found by the Spark version only) |
 
 ## Reporting tables
 

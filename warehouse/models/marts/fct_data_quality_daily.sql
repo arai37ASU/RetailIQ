@@ -30,7 +30,7 @@ rejected as (
            sum(case when reason in ('invalid_timestamp', 'future_timestamp',
                                     'completed_before_requested') then 1 else 0 end) as bad_time_rows,
            sum(case when reason in ('negative_quantity', 'invalid_quantity',
-                                    'unknown_product') then 1 else 0 end)            as impossible_value_rows
+                                    'unknown_product', 'malformed_row') then 1 else 0 end)            as impossible_value_rows
     from {{ ref('stg_retail__rejected_rows') }}
     group by source_table, store_id, event_date
 ),
