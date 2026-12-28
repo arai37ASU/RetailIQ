@@ -15,13 +15,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build the image
         run: docker compose build pipeline
+      - name: Create a data folder the container can write to
+        # Must come before any container runs, or Docker creates it as root.
+        run: mkdir -p data && chmod 777 data
       - name: Run the Python tests
         run: docker compose run --rm pipeline pytest -v
       - name: Run the whole pipeline, including every dbt test
-        # The container's user must be able to write to ./data on Linux.
-        run: |
-          mkdir -p data && chmod 777 data
-          docker compose run --rm pipeline
+        run: docker compose run --rm pipeline
 
   bigquery:
     runs-on: ubuntu-latest
