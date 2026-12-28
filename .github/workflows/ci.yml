@@ -38,6 +38,28 @@ jobs:
       - name: Compare the BigQuery and DuckDB results
         run: python warehouse/run_on_emulator.py
 
+  spark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create a data folder the container can write to
+        run: mkdir -p data && chmod 777 data
+      - run: docker compose --profile spark build
+      - name: Start HDFS and Spark
+        run: docker compose up -d --wait spark-driver
+      - name: Run the Spark tests on the cluster
+        run: docker compose run --rm -e REQUIRE_SPARK=1 spark-jobs pytest -v tests/spark
+      - name: Run the whole job and compare every value with the pandas version
+        run: |
+          docker compose run --rm pipeline
+          docker compose run --rm spark-jobs
+          docker compose run --rm spark-jobs python -m retailiq.spark.compare tables
+          docker compose run --rm spark-jobs python -m retailiq.spark.compare totals
+      - name: Read the data with one worker gone
+        run: ./cluster/check_failover.sh
+      - if: failure()
+        run: docker compose --profile spark logs --tail 100
+
   airflow:
     runs-on: ubuntu-latest
     steps:

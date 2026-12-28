@@ -10,7 +10,7 @@ over 90 days, estimates what they cost, and checks whether the data can be trust
 sales and robot scans are invented, and no company's or customer's data is used.
 
 Built with Python, pandas, dbt, DuckDB, BigQuery SQL, Airflow, Docker, GitHub Actions
-and Tableau.
+and Tableau. A second version of the cleaning step runs on PySpark and Hadoop HDFS.
 
 ## What it answers
 
@@ -46,7 +46,12 @@ flowchart LR
     P --> T[CSV files for<br/>Tableau]
     P --> Q[ask.py<br/>questions in plain language]
     A[Airflow] -. runs each step .-> C
+    R --> U[upload] --> H[(HDFS)] <--> K[Spark: clean,<br/>check, summarize]
+    H --> L
 ```
+
+The lower path is optional. It does the cleaning on a small Spark and HDFS cluster in
+Docker and gives the warehouse the same rows. See [Spark and HDFS](#spark-and-hdfs).
 
 1. **Generate.** `simulate.py` runs the stores hour by hour: customers buy, units go
    missing, robots scan at 10:00 and 18:00, staff refill, suppliers deliver.
@@ -145,6 +150,35 @@ To use a real project, sign in with `gcloud auth application-default login`, set
 `dbt build --target bigquery` from `warehouse/`. The profile refuses any query that
 would scan more than 1 GB.
 
+## Spark and HDFS
+
+The cleaning step also exists in PySpark, on a cluster of two workers with Hadoop HDFS. It
+gives the same rows as pandas in all eleven tables, value by value, and dbt builds the same
+warehouse from them.
+
+```bash
+docker compose up --build pipeline
+docker compose up -d --build --wait spark-driver
+docker compose run --rm --build spark-jobs
+```
+
+Raw files go to HDFS, Spark cleans them into Parquet with a folder per month, and the
+result is published only if its checks pass. The Airflow workflow `retailiq_spark` runs
+everything from the raw files to the finished warehouse.
+
+| Cleaning time | 0.5 million rows | 5.3 million | 10.6 million | 21.1 million |
+| --- | --- | --- | --- | --- |
+| pandas, with 3.4 GB of memory | 2.0 s | 28.0 s | 64.5 s | ran out of memory |
+| Spark, two workers | 27.0 s | 69.6 s | 96.7 s | 383.4 s |
+
+**pandas was faster at every size it could finish**, so it stays the default. Spark only
+helped once the data no longer fitted in memory.
+
+**This is an experiment on one laptop, not a production cluster.** The five containers
+share one processor and one disk, there is one NameNode and no security, and the larger
+sizes are copies of the simulated data. [docs/spark.md](docs/spark.md) has the design, the
+join, caching and partitioning measurements, and the full list of limitations.
+
 ## Dashboards
 
 The Tableau workbook isn't in this repository, because the free edition of Tableau Desktop
@@ -201,17 +235,19 @@ gave a wrong number. Read the SQL before using an answer.
 
 | What | Count | Command |
 | --- | --- | --- |
-| Python tests | 62 | `pytest` |
+| Python tests | 64 | `pytest` |
+| Spark tests, on the cluster | 16 | see [docs/spark.md](docs/spark.md#tests) |
 | dbt data tests | 156 | `dbt build` in `warehouse/` |
 | dbt unit tests | 3 | `dbt build` in `warehouse/` |
-| Airflow workflow tests | 5 | in the Airflow image, see `ci.yml` |
+| Airflow workflow tests | 9 | in the Airflow image, see `ci.yml` |
 
 The Python tests compare the cleaning step with the planted errors: each kind of bad
 row must be found, in the right number, with nothing else rejected. One more checks that
 the data dictionary lists every column. It needs a finished pipeline run. The dbt tests check
 unique keys, missing values, allowed values, ranges and links between tables.
 
-`.github/workflows/ci.yml` runs all of these and the BigQuery comparison on every push.
+`.github/workflows/ci.yml` runs all of these, the BigQuery comparison and
+the Spark comparison on every push.
 
 ## Design decisions
 
@@ -231,4 +267,12 @@ would make the rate too low exactly where stockouts are worst.
 **DuckDB by default.** It is one file and needs no server, so anyone can run the project
 for free. The same models target BigQuery.
 
+## Limitations
 
+- The data is simulated. The numbers say nothing about a real retailer.
+- The BigQuery models have run on a local emulator only, never on Google Cloud.
+- The Spark cluster runs on one computer. It shows that the jobs are correct and how they
+  behave when memory is short, not how they would scale across servers.
+- Every run rebuilds everything. There is no incremental load.
+- The cleaning rules exist twice, in pandas and in Spark. Tests catch a difference, but a
+  change has to be made in both.

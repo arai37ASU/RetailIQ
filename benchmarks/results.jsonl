@@ -1,0 +1,76 @@
+{"size": "1x", "test": "clean", "engine": "pandas", "seconds": 2.05, "peak_mb": 330}
+{"size": "1x", "test": "summary", "engine": "duckdb", "seconds": 0.08}
+{"size": "1x", "test": "summary", "engine": "duckdb", "seconds": 0.06}
+{"size": "1x", "test": "summary", "engine": "duckdb", "seconds": 0.08}
+{"size": "10x", "test": "clean", "engine": "pandas", "seconds": 27.97, "peak_mb": 1404}
+{"size": "10x", "test": "summary", "engine": "duckdb", "seconds": 0.68}
+{"size": "10x", "test": "summary", "engine": "duckdb", "seconds": 0.58}
+{"size": "10x", "test": "summary", "engine": "duckdb", "seconds": 0.52}
+{"size": "20x", "test": "clean", "engine": "pandas", "seconds": 64.46, "peak_mb": 2585}
+{"size": "20x", "test": "summary", "engine": "duckdb", "seconds": 2.12}
+{"size": "20x", "test": "summary", "engine": "duckdb", "seconds": 1.24}
+{"size": "20x", "test": "summary", "engine": "duckdb", "seconds": 1.05}
+{"size": "1x", "test": "upload", "engine": "spark", "seconds": 2.06}
+{"size": "1x", "test": "clean", "engine": "spark", "seconds": 27.0, "rows": 528708}
+{"size": "1x", "test": "checks", "engine": "spark", "seconds": 18.78}
+{"size": "1x", "test": "summary", "engine": "spark", "seconds": 7.52}
+{"size": "1x", "test": "summary", "engine": "spark", "seconds": 5.5}
+{"size": "1x", "test": "summary", "engine": "spark", "seconds": 4.96}
+{"size": "10x", "test": "upload", "engine": "spark", "seconds": 8.68}
+{"size": "10x", "test": "clean", "engine": "spark", "seconds": 69.58, "rows": 5286144}
+{"size": "10x", "test": "checks", "engine": "spark", "seconds": 22.73}
+{"size": "10x", "test": "summary", "engine": "spark", "seconds": 18.31}
+{"size": "10x", "test": "summary", "engine": "spark", "seconds": 9.72}
+{"size": "10x", "test": "summary", "engine": "spark", "seconds": 10.71}
+{"size": "20x", "test": "upload", "engine": "spark", "seconds": 21.89}
+{"size": "20x", "test": "clean", "engine": "spark", "seconds": 96.69, "rows": 10572184}
+{"size": "20x", "test": "checks", "engine": "spark", "seconds": 37.07}
+{"size": "20x", "test": "summary", "engine": "spark", "seconds": 21.82}
+{"size": "20x", "test": "summary", "engine": "spark", "seconds": 16.83}
+{"size": "20x", "test": "summary", "engine": "spark", "seconds": 16.8}
+{"size": "10x", "test": "join", "choice": "broadcast", "seconds": 1.29}
+{"size": "10x", "test": "join", "choice": "sort-merge", "seconds": 3.18}
+{"size": "10x", "test": "clean sales", "choice": "cached", "seconds": 26.9}
+{"size": "10x", "test": "clean sales", "choice": "not cached", "seconds": 36.42}
+{"size": "10x", "test": "shuffle", "choice": "8 partitions", "seconds": 1.63}
+{"size": "10x", "test": "shuffle", "choice": "200 partitions", "seconds": 1.56}
+{"size": "10x", "test": "shuffle", "choice": "200, adaptive", "seconds": 2.53}
+{"size": "10x", "test": "one month", "choice": "one file", "seconds": 1.17, "files": 1}
+{"size": "10x", "test": "one month", "choice": "by month", "seconds": 0.47, "files": 3}
+{"size": "10x", "test": "one month", "choice": "by day", "seconds": 1.75, "files": 90}
+{"size": "10x", "test": "all months", "choice": "one file", "seconds": 0.45, "files": 1}
+{"size": "10x", "test": "all months", "choice": "by month", "seconds": 0.47, "files": 3}
+{"size": "10x", "test": "all months", "choice": "by day", "seconds": 1.73, "files": 90}
+{"size": "10x", "test": "join", "choice": "broadcast", "seconds": 0.92}
+{"size": "10x", "test": "join", "choice": "sort-merge", "seconds": 3.69}
+{"size": "10x", "test": "clean sales", "choice": "cached", "seconds": 23.03}
+{"size": "10x", "test": "clean sales", "choice": "not cached", "seconds": 36.8}
+{"size": "10x", "test": "shuffle", "choice": "8 partitions", "seconds": 2.46}
+{"size": "10x", "test": "shuffle", "choice": "200 partitions", "seconds": 1.74}
+{"size": "10x", "test": "shuffle", "choice": "200, adaptive", "seconds": 1.44}
+{"size": "10x", "test": "one month", "choice": "one file", "seconds": 0.53, "files": 1}
+{"size": "10x", "test": "one month", "choice": "by month", "seconds": 0.32, "files": 3}
+{"size": "10x", "test": "one month", "choice": "by day", "seconds": 0.97, "files": 90}
+{"size": "10x", "test": "all months", "choice": "one file", "seconds": 0.27, "files": 1}
+{"size": "10x", "test": "all months", "choice": "by month", "seconds": 0.35, "files": 3}
+{"size": "10x", "test": "all months", "choice": "by day", "seconds": 1.52, "files": 90}
+{"size": "10x", "test": "join", "choice": "broadcast", "seconds": 1.25}
+{"size": "10x", "test": "join", "choice": "sort-merge", "seconds": 2.37}
+{"size": "10x", "test": "clean sales", "choice": "cached", "seconds": 18.95}
+{"size": "10x", "test": "clean sales", "choice": "not cached", "seconds": 37.5}
+{"size": "10x", "test": "shuffle", "choice": "8 partitions", "seconds": 1.62}
+{"size": "10x", "test": "shuffle", "choice": "200 partitions", "seconds": 1.84}
+{"size": "10x", "test": "shuffle", "choice": "200, adaptive", "seconds": 1.59}
+{"size": "10x", "test": "one month", "choice": "one file", "seconds": 0.44, "files": 1}
+{"size": "10x", "test": "one month", "choice": "by month", "seconds": 0.22, "files": 3}
+{"size": "10x", "test": "one month", "choice": "by day", "seconds": 2.71, "files": 90}
+{"size": "10x", "test": "all months", "choice": "one file", "seconds": 0.43, "files": 1}
+{"size": "10x", "test": "all months", "choice": "by month", "seconds": 0.21, "files": 3}
+{"size": "10x", "test": "all months", "choice": "by day", "seconds": 1.37, "files": 90}
+{"size": "40x", "test": "clean", "engine": "pandas", "error": "did not finish"}
+{"size": "40x", "test": "upload", "engine": "spark", "seconds": 82.29}
+{"size": "40x", "test": "clean", "engine": "spark", "seconds": 383.39, "rows": 21144264}
+{"size": "40x", "test": "checks", "engine": "spark", "seconds": 136.45}
+{"size": "40x", "test": "summary", "engine": "spark", "seconds": 140.58}
+{"size": "40x", "test": "summary", "engine": "spark", "seconds": 201.01}
+{"size": "40x", "test": "summary", "engine": "spark", "seconds": 132.81}
