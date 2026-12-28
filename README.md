@@ -231,17 +231,4 @@ would make the rate too low exactly where stockouts are worst.
 **DuckDB by default.** It is one file and needs no server, so anyone can run the project
 for free. The same models target BigQuery.
 
-## Limitations
 
-- The data is simulated. The numbers show that the pipeline works, and say nothing about
-  real stores.
-- Lost revenue is an estimate that assumes a steady selling rate through the day.
-- Every run rebuilds all tables. At this size that takes seconds. A larger version would
-  load only new days.
-- DuckDB allows one writer at a time.
-
-## Not done yet
-
-- Publishing the workbook to Tableau Public
-- Running on a real BigQuery project
-- A Looker Studio report
